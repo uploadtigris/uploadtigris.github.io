@@ -11,13 +11,13 @@
   --bg: #f7f5ef;  --ink: #1c1f26;  --mute: #6b7280;  --line: #dcd8cc;  --card: #fffdf8;
   --accent: #0f766e;
   --dial-0: #94a3b8;  --dial-1: #0f766e;  --dial-2: #d97706;  --dial-3: #7c3aed;
-  --hobby: #65a30d;
+  --hobby: #65a30d;  --thought: #2563eb;
   --font: ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #12151b; --ink: #e6e8ec; --mute: #8b93a1; --line: #262b35; --card: #181c24;
-          --accent: #2dd4bf; --hobby: #a3e635; }
+          --accent: #2dd4bf; --hobby: #a3e635; --thought: #60a5fa; }
 }
 
 /* ============ 2. BASE ============ */
@@ -55,10 +55,10 @@ nav a:hover { color: var(--accent); }
 .entry[data-dial="2"] { --dial: var(--dial-2); }
 .entry[data-dial="3"] { --dial: var(--dial-3); }
 .entry[data-kind="hobby"] { --dial: var(--hobby); }
-.entry summary { display: flex; gap: .75rem; align-items: baseline; padding: .7rem .9rem; cursor: pointer; list-style: none; }
-.entry summary::-webkit-details-marker { display: none; }
-.entry summary::before { content: "+"; font: 700 1rem var(--mono); color: var(--dial); width: 1ch; }
-.entry[open] summary::before { content: "\2212"; }
+.entry > summary { display: flex; gap: .75rem; align-items: baseline; padding: .7rem .9rem; cursor: pointer; list-style: none; }
+.entry > summary::-webkit-details-marker { display: none; }
+.entry > summary::before { content: "+"; font: 700 1rem var(--mono); color: var(--dial); width: 1ch; }
+.entry[open] > summary::before { content: "\2212"; }
 .entry time { font: .75rem var(--mono); color: var(--mute); white-space: nowrap; }
 .entry b { flex: 1; font-weight: 600; }
 .chip { font: .7rem var(--mono); color: var(--mute); border: 1px solid var(--line); border-radius: 99px; padding: 0 .5rem; }
@@ -67,6 +67,23 @@ nav a:hover { color: var(--accent); }
 .entry dd { margin: .1rem 0 0; }
 .entry pre { background: var(--bg); border: 1px solid var(--line); padding: .6rem; border-radius: 4px; overflow-x: auto; font: .85rem var(--mono); }
 .week h3 { font: 600 .95rem var(--font); margin: 1.5rem 0 .25rem; }
+
+/* ============ 5b. PROJECT SUB-ITEMS + THOUGHTS ============ */
+.entry[data-kind="thought"] { --dial: var(--thought); }
+.entry .body { padding: 0 .9rem .9rem 2.4rem; }
+.entry .intro { margin: 0; padding: 0 .9rem .25rem 2.4rem; color: var(--mute); }
+.entry .items { padding: .25rem .9rem .9rem 2.4rem; }
+.item { border-left: 2px solid var(--line); margin: .4rem 0; scroll-margin-top: 3.5rem; }
+.item summary { display: flex; gap: .6rem; align-items: baseline; padding: .4rem .7rem; cursor: pointer; list-style: none; font-size: .95rem; }
+.item summary::-webkit-details-marker { display: none; }
+.item summary::before { content: "+"; font: 700 .9rem var(--mono); color: var(--mute); width: 1ch; }
+.item[open] summary::before { content: "\2212"; }
+.item time { font: .75rem var(--mono); color: var(--mute); white-space: nowrap; }
+.item b { flex: 1; font-weight: 500; }
+.item dl { margin: 0; padding: 0 .7rem .7rem 1.6rem; }
+.kind { font: .65rem var(--mono); text-transform: uppercase; letter-spacing: .08em; border-radius: 3px; padding: 0 .4rem; color: var(--bg); }
+.kind-build { background: var(--hobby); }
+.kind-fix { background: var(--dial-2); }
 
 /* ============ 6. CARDS (projects) ============ */
 .cards { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
@@ -85,7 +102,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 
 <nav><div>
   <a href="#top">home</a><a href="#about">about</a><a href="#notes">learning notes</a>
-  <a href="#projects">projects</a><a href="#tinkering">tinkering</a><a href="#contact">contact</a>
+  <a href="#projects">projects</a><a href="#tinkering">tinkering</a><a href="#thoughts">thoughts</a><a href="#contact">contact</a>
 </div></nav>
 
 <main id="top">
@@ -107,7 +124,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
   ============ HOW TO ADD AN ENTRY (learning notes or tinkering) ============
   1. Copy a <details class="entry"> block. Paste it at the TOP of the right .entries div (newest first).
   2. Edit: id (unique, lets you link to it as /#id), data-tags (space-separated), date, title, the fields.
-  3. Learning notes: data-dial="0-3" (AI help level). Tinkering: data-kind="hobby" instead of data-dial.
+  3. Learning notes: data-dial="0-3" (AI help level). Tinkering: data-kind="hobby"; Thoughts: data-kind="thought" (no data-dial).
   Chips and filter buttons build themselves.
 
   <details class="entry" id="2026-12-08-example" data-tags="terraform git" data-dial="1">
@@ -170,34 +187,106 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 
 <section id="tinkering">
   <h2>Tinkering</h2>
-  <p class="sub" style="margin-bottom:.5rem">Hobby projects. No AI dial, just logs of what worked and what didn’t.</p>
-  <div class="entries">
-    <details class="entry" id="hydroponics" data-tags="hydroponics" data-kind="hobby">
-      <summary><time>YYYY-MM-DD</time><b>Hydroponics project log</b></summary>
+  <p class="sub" style="margin-bottom:.5rem">Hobby projects. One item per project, with build and troubleshooting logs inside.</p>
+
+  <!--
+    ADD A SUB-ITEM: paste inside the project's .items div, newest first. Use kind-build or kind-fix.
+
+    <details class="item" id="project-fix-short-name">
+      <summary><span class="kind kind-fix">fix</span><time>2026-12-08</time><b>What broke</b></summary>
       <dl>
-        <dt>Setup</dt><dd>TODO: system type, what you’re growing, where it lives.</dd>
-        <dt>What I tried</dt><dd>TODO</dd>
-        <dt>What went wrong</dt><dd>TODO</dd>
-        <dt>Next</dt><dd>TODO</dd>
+        <dt>Symptom</dt><dd></dd>
+        <dt>Cause</dt><dd></dd>
+        <dt>Fix</dt><dd></dd>
+        <dt>Lesson</dt><dd></dd>
       </dl>
     </details>
+
+    BUILD items use: Goal, What I did, Result.
+    ADD A PROJECT: copy a whole <details class="entry" data-kind="hobby"> block and rename.
+  -->
+
+  <div class="entries">
+
+    <details class="entry" id="hydroponics" data-tags="hydroponics raspberry-pi" data-kind="hobby">
+      <summary><time>2026-10</time><b>Hydroponics sensing lab</b></summary>
+      <p class="intro">Reviving an old Gardyn indoor garden. The stock Raspberry Pi keeps running the pump and light, and a Pico W reads temperature, humidity, pressure and light sensors and publishes them over MQTT.
+        <a href="https://github.com/uploadtigris/hydroponics_sensing">Repo</a>.</p>
+      <div class="items">
+        <details class="item" id="hydroponics-build-1">
+          <summary><span class="kind kind-build">build</span><time>YYYY-MM-DD</time><b>TODO: first build step (e.g. I2C multiplexer wiring)</b></summary>
+          <dl>
+            <dt>Goal</dt><dd>TODO</dd>
+            <dt>What I did</dt><dd>TODO</dd>
+            <dt>Result</dt><dd>TODO</dd>
+          </dl>
+        </details>
+        <details class="item" id="hydroponics-fix-1">
+          <summary><span class="kind kind-fix">fix</span><time>YYYY-MM-DD</time><b>TODO: something that broke</b></summary>
+          <dl>
+            <dt>Symptom</dt><dd>TODO</dd>
+            <dt>Cause</dt><dd>TODO</dd>
+            <dt>Fix</dt><dd>TODO</dd>
+            <dt>Lesson</dt><dd>TODO</dd>
+          </dl>
+        </details>
+      </div>
+    </details>
+
     <details class="entry" id="odin-armada" data-tags="handheld armada-os" data-kind="hobby">
-      <summary><time>YYYY-MM-DD</time><b>Armada OS on the AYN Odin 2 Portal</b></summary>
-      <dl>
-        <dt>Goal</dt><dd>TODO: what you wanted it to do.</dd>
-        <dt>What I tried</dt><dd>TODO: install steps, settings, emulators or apps.</dd>
-        <dt>What went wrong</dt><dd>TODO</dd>
-        <dt>Verdict</dt><dd>TODO</dd>
-      </dl>
+      <summary><time>YYYY-MM</time><b>Armada OS on the AYN Odin 2 Portal</b></summary>
+      <p class="intro">TODO: one or two sentences on what you wanted from this setup.</p>
+      <div class="items">
+        <details class="item" id="odin-build-1">
+          <summary><span class="kind kind-build">build</span><time>YYYY-MM-DD</time><b>TODO: install and setup</b></summary>
+          <dl>
+            <dt>Goal</dt><dd>TODO</dd>
+            <dt>What I did</dt><dd>TODO</dd>
+            <dt>Result</dt><dd>TODO</dd>
+          </dl>
+        </details>
+        <details class="item" id="odin-fix-1">
+          <summary><span class="kind kind-fix">fix</span><time>YYYY-MM-DD</time><b>TODO: something that broke</b></summary>
+          <dl>
+            <dt>Symptom</dt><dd>TODO</dd>
+            <dt>Cause</dt><dd>TODO</dd>
+            <dt>Fix</dt><dd>TODO</dd>
+            <dt>Lesson</dt><dd>TODO</dd>
+          </dl>
+        </details>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="thoughts">
+  <h2>Thoughts</h2>
+  <p class="sub" style="margin-bottom:.5rem">Opinions, reflections, and things I changed my mind about.</p>
+  <!--
+    ADD A THOUGHT: paste at the top of .entries below.
+
+    <details class="entry" id="thought-short-name" data-tags="career" data-kind="thought">
+      <summary><time>2026-12-08</time><b>Title</b></summary>
+      <div class="body"><p>Write freely here. Add more paragraphs as needed.</p></div>
+    </details>
+  -->
+  <div class="entries">
+    <details class="entry" id="thought-ai-learning" data-tags="learning ai" data-kind="thought">
+      <summary><time>2026-12-01</time><b>Example: attempt first, ask second</b></summary>
+      <div class="body">
+        <p>Using AI isn’t what stunts learning. Handing it the thinking is. My rule is to struggle with docs for 25 to 45 minutes first, then ask for the concept behind where I’m stuck, and prove it later by rebuilding the thing with the AI off.</p>
+        <p>Replace this example with your own thought.</p>
+      </div>
     </details>
   </div>
 </section>
 
 <section id="contact">
   <h2>Contact</h2>
-  <p><a href="https://github.com/uploadtigris">GitHub: uploadtigris</a></p>
-  <!-- TODO: add your LinkedIn and a real email here, e.g.
-  <p><a href="https://www.linkedin.com/in/YOUR-HANDLE">LinkedIn</a></p>
+  <p><a href="https://www.linkedin.com/in/tigrismendez/" target="_blank" rel="noopener">LinkedIn: tigrismendez</a></p>
+  <p><a href="https://github.com/uploadtigris" target="_blank" rel="noopener">GitHub: uploadtigris</a></p>
+  <!-- TODO: add a real email if you want one public:
   <p><a href="mailto:YOUR-EMAIL">YOUR-EMAIL</a></p> -->
 </section>
 
@@ -237,7 +326,10 @@ btn("collapse all", () => notes.forEach(e => e.open = false));
 // Deep links: /#entry-id opens that entry.
 function openHash() {
   const el = location.hash && document.getElementById(location.hash.slice(1));
-  if (el && el.matches("details")) { el.open = true; el.scrollIntoView(); }
+  if (el && el.matches("details")) {
+    for (let p = el; p; p = p.parentElement) if (p.matches("details")) p.open = true;
+    el.scrollIntoView();
+  }
 }
 addEventListener("hashchange", openHash); openHash();
 </script>
