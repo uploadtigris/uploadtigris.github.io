@@ -1,62 +1,245 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>My Personal Blog</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tigris · Learning Notes</title>
+<meta name="description" content="IT support to DevOps. Terraform, AWS, homelab and tinkering notes.">
+<style>
+/* ============ 1. TOKENS: change the look here only ============ */
+:root {
+  --bg: #f7f5ef;  --ink: #1c1f26;  --mute: #6b7280;  --line: #dcd8cc;  --card: #fffdf8;
+  --accent: #0f766e;
+  --dial-0: #94a3b8;  --dial-1: #0f766e;  --dial-2: #d97706;  --dial-3: #7c3aed;
+  --hobby: #65a30d;
+  --font: ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #12151b; --ink: #e6e8ec; --mute: #8b93a1; --line: #262b35; --card: #181c24;
+          --accent: #2dd4bf; --hobby: #a3e635; }
+}
+
+/* ============ 2. BASE ============ */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font); }
+main { max-width: 760px; margin: 0 auto; padding: 0 1rem 4rem; }
+a { color: var(--accent); }
+h1 { font-size: 2.2rem; margin: 0; letter-spacing: -.02em; }
+h2 { font: 600 .8rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--mute);
+     margin: 0 0 .75rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+section { padding: 2.5rem 0 0; scroll-margin-top: 3.5rem; }
+.sub { color: var(--mute); margin: .25rem 0 0; }
+
+/* ============ 3. NAV + HERO ============ */
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav div { max-width: 760px; margin: 0 auto; padding: .6rem 1rem; display: flex; gap: 1.1rem; flex-wrap: wrap; }
+nav a { font: .8rem var(--mono); text-decoration: none; color: var(--mute); }
+nav a:hover { color: var(--accent); }
+.hero { padding: 3rem 0 0; }
+
+/* ============ 4. CONTROLS (auto-built by the script) ============ */
+.bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.bar button { font: .8rem var(--mono); padding: .25rem .65rem; border: 1px solid var(--line);
+              background: var(--card); color: var(--ink); border-radius: 99px; cursor: pointer; }
+.bar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.bar .gap { flex: 1; }
+.legend { font: .75rem var(--mono); color: var(--mute); margin: .75rem 0 0; }
+.legend i { display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; margin: 0 .25rem 0 .75rem; }
+
+/* ============ 5. ENTRY (the accordion) ============ */
+.entry { --dial: var(--dial-1); background: var(--card); border: 1px solid var(--line);
+         border-left: 4px solid var(--dial); border-radius: 6px; margin: .5rem 0; scroll-margin-top: 3.5rem; }
+.entry[data-dial="0"] { --dial: var(--dial-0); }
+.entry[data-dial="2"] { --dial: var(--dial-2); }
+.entry[data-dial="3"] { --dial: var(--dial-3); }
+.entry[data-kind="hobby"] { --dial: var(--hobby); }
+.entry summary { display: flex; gap: .75rem; align-items: baseline; padding: .7rem .9rem; cursor: pointer; list-style: none; }
+.entry summary::-webkit-details-marker { display: none; }
+.entry summary::before { content: "+"; font: 700 1rem var(--mono); color: var(--dial); width: 1ch; }
+.entry[open] summary::before { content: "\2212"; }
+.entry time { font: .75rem var(--mono); color: var(--mute); white-space: nowrap; }
+.entry b { flex: 1; font-weight: 600; }
+.chip { font: .7rem var(--mono); color: var(--mute); border: 1px solid var(--line); border-radius: 99px; padding: 0 .5rem; }
+.entry dl { margin: 0; padding: 0 .9rem .9rem 2.4rem; }
+.entry dt { font: 600 .7rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dial); margin-top: .7rem; }
+.entry dd { margin: .1rem 0 0; }
+.entry pre { background: var(--bg); border: 1px solid var(--line); padding: .6rem; border-radius: 4px; overflow-x: auto; font: .85rem var(--mono); }
+.week h3 { font: 600 .95rem var(--font); margin: 1.5rem 0 .25rem; }
+
+/* ============ 6. CARDS (projects) ============ */
+.cards { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .8rem .9rem; }
+.card a { font-weight: 600; text-decoration: none; }
+.card p { margin: .25rem 0 0; font-size: .9rem; color: var(--mute); }
+.status { font: .7rem var(--mono); color: var(--accent); }
+
+/* ============ 7. UTILITIES ============ */
+.week:not(:has(.entry)) .entries::after { content: "Nothing yet."; color: var(--mute); font-size: .9rem; }
+.hide { display: none !important; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--mute); font: .75rem var(--mono); }
+</style>
 </head>
 <body>
-    <header>
-        <h1>Welcome to My Personal Blog</h1>
-        <nav>
-            <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About Me</a></li>
-                <li><a href="#posts">Blog Posts</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
 
-    <main>
-        <section id="home">
-            <h2>Introduction</h2>
-            <p>This is a place where I share my thoughts and experiences. Stay tuned for more updates!</p>
-        </section>
+<nav><div>
+  <a href="#top">home</a><a href="#about">about</a><a href="#notes">learning notes</a>
+  <a href="#projects">projects</a><a href="#tinkering">tinkering</a><a href="#contact">contact</a>
+</div></nav>
 
-        <section id="about">
-            <h2>About Me</h2>
-            <p>I am a passionate writer and developer who enjoys sharing knowledge on various topics.</p>
-        </section>
+<main id="top">
 
-        <section id="posts">
-            <h2>Latest Blog Posts</h2>
-            <article>
-                <h3>My First Blog Post</h3>
-                <p>Welcome to my first blog post! Here, I’ll be discussing web development basics and more.</p>
-                <a href="blog-post1.html">Read More</a>
-            </article>
-            <article>
-                <h3>Exploring HTML Elements</h3>
-                <p>In this post, we will delve deeper into HTML elements such as block-level and inline elements.</p>
-                <a href="blog-post2.html">Read More</a>
-            </article>
-        </section>
+<header class="hero">
+  <!-- TODO: add your last name if you want it public -->
+  <h1>Tigris</h1>
+  <p class="sub">IT support → DevOps. Terraform, AWS, and a homelab that keeps growing.</p>
+</header>
 
-        <aside>
-            <h3>Navigation</h3>
-            <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About Me</a></li>
-                <li><a href="#posts">Blog Posts</a></li>
-            </ul>
-        </aside>
-    </main>
+<section id="about">
+  <h2>About</h2>
+  <p>I work in IT support and I’m building toward a DevOps career: infrastructure as code, cloud, and security-gated pipelines.
+     This site is where I log what I learn, show what I build, and keep notes on the hobby projects that stay fun.</p>
+  <p><b>Now:</b> Project 1 (secure AWS platform with Terraform and GitHub Actions), then Terraform Associate and AWS SAA.</p>
+</section>
 
-    <footer>
-        <p>&copy; 2025 My Personal Blog | Contact: myemail@example.com</p>
-    </footer>
+<!--
+  ============ HOW TO ADD AN ENTRY (learning notes or tinkering) ============
+  1. Copy a <details class="entry"> block. Paste it at the TOP of the right .entries div (newest first).
+  2. Edit: id (unique, lets you link to it as /#id), data-tags (space-separated), date, title, the fields.
+  3. Learning notes: data-dial="0-3" (AI help level). Tinkering: data-kind="hobby" instead of data-dial.
+  Chips and filter buttons build themselves.
+
+  <details class="entry" id="2026-12-08-example" data-tags="terraform git" data-dial="1">
+    <summary><time>2026-12-08</time><b>Title</b></summary>
+    <dl>
+      <dt>Goal</dt><dd></dd>
+      <dt>Stuck on</dt><dd></dd>
+      <dt>In my words</dt><dd></dd>
+      <dt>Rebuilt with AI off?</dt><dd></dd>
+    </dl>
+  </details>
+-->
+
+<section id="notes">
+  <h2>Learning notes</h2>
+  <div class="bar" id="bar"></div>
+  <p class="legend">AI dial:
+    <i style="background:var(--dial-0)"></i>0 off
+    <i style="background:var(--dial-1)"></i>1 tutor
+    <i style="background:var(--dial-2)"></i>2 reviewer
+    <i style="background:var(--dial-3)"></i>3 pair</p>
+
+  <div class="week" id="week-0"><h3>Week 0 · Foundation</h3><div class="entries">
+    <details class="entry" id="2026-12-01-systemd" data-tags="linux" data-dial="0">
+      <summary><time>2026-12-01</time><b>Example: debugging a failing systemd service</b></summary>
+      <dl>
+        <dt>Goal</dt><dd>Find why a service won’t start without any AI help.</dd>
+        <dt>Stuck on</dt><dd>Status said “failed” but not why.</dd>
+        <dt>In my words</dt><dd><code>systemctl status</code> shows the symptom; <code>journalctl -u name</code> shows the cause.</dd>
+        <dt>Rebuilt with AI off?</dt><dd>Yes, in half the time.</dd>
+      </dl>
+    </details>
+  </div></div>
+
+  <div class="week" id="week-1"><h3>Week 1 · Terraform + Git</h3><div class="entries"></div></div>
+  <div class="week" id="week-2"><h3>Week 2 · Networking, modules, state</h3><div class="entries"></div></div>
+  <div class="week" id="week-3"><h3>Week 3 · Project 1 infrastructure</h3><div class="entries"></div></div>
+  <div class="week" id="week-4"><h3>Week 4 · Pipeline + security gates</h3><div class="entries"></div></div>
+  <div class="week" id="week-5"><h3>Week 5 · Polish + apply</h3><div class="entries"></div></div>
+  <div class="week" id="terraform"><h3>Terraform Associate</h3><div class="entries"></div></div>
+  <div class="week" id="saa"><h3>AWS SAA</h3><div class="entries"></div></div>
+</section>
+
+<section id="projects">
+  <h2>Projects</h2>
+  <div class="cards">
+    <div class="card"><span class="status">in progress</span><br>
+      <a href="#projects">Project 1: Secure AWS platform</a>
+      <p>ECS Fargate behind an ALB, Terraform, security-gated GitHub Actions pipeline. <!-- TODO: link repo + write-up when live --></p></div>
+    <div class="card"><a href="https://github.com/uploadtigris/wazuh-siem-homelab">wazuh-siem-homelab</a>
+      <p>Wazuh SIEM in a homelab.</p></div>
+    <div class="card"><a href="https://github.com/uploadtigris/network-segmentation-ids">network-segmentation-ids</a>
+      <p>Network segmentation with intrusion detection.</p></div>
+    <div class="card"><a href="https://github.com/uploadtigris/linux-automation">linux-automation</a>
+      <p>Linux automation scripts.</p></div>
+    <div class="card"><a href="https://github.com/uploadtigris/sysadmin_handbook">sysadmin_handbook</a>
+      <p>Sysadmin reference notes.</p></div>
+  </div>
+</section>
+
+<section id="tinkering">
+  <h2>Tinkering</h2>
+  <p class="sub" style="margin-bottom:.5rem">Hobby projects. No AI dial, just logs of what worked and what didn’t.</p>
+  <div class="entries">
+    <details class="entry" id="hydroponics" data-tags="hydroponics" data-kind="hobby">
+      <summary><time>YYYY-MM-DD</time><b>Hydroponics project log</b></summary>
+      <dl>
+        <dt>Setup</dt><dd>TODO: system type, what you’re growing, where it lives.</dd>
+        <dt>What I tried</dt><dd>TODO</dd>
+        <dt>What went wrong</dt><dd>TODO</dd>
+        <dt>Next</dt><dd>TODO</dd>
+      </dl>
+    </details>
+    <details class="entry" id="odin-armada" data-tags="handheld armada-os" data-kind="hobby">
+      <summary><time>YYYY-MM-DD</time><b>Armada OS on the AYN Odin 2 Portal</b></summary>
+      <dl>
+        <dt>Goal</dt><dd>TODO: what you wanted it to do.</dd>
+        <dt>What I tried</dt><dd>TODO: install steps, settings, emulators or apps.</dd>
+        <dt>What went wrong</dt><dd>TODO</dd>
+        <dt>Verdict</dt><dd>TODO</dd>
+      </dl>
+    </details>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <p><a href="https://github.com/uploadtigris">GitHub: uploadtigris</a></p>
+  <!-- TODO: add your LinkedIn and a real email here, e.g.
+  <p><a href="https://www.linkedin.com/in/YOUR-HANDLE">LinkedIn</a></p>
+  <p><a href="mailto:YOUR-EMAIL">YOUR-EMAIL</a></p> -->
+</section>
+
+<footer>© 2026 uploadtigris</footer>
+</main>
+
+<script>
+// Builds tag chips + filter buttons from data-tags. Nothing here needs editing.
+const all = [...document.querySelectorAll(".entry")];
+const notes = [...document.querySelectorAll("#notes .entry")];
+const bar = document.getElementById("bar");
+const tagsOf = e => (e.dataset.tags || "").split(" ").filter(Boolean);
+const tags = [...new Set(notes.flatMap(tagsOf))].sort();
+
+all.forEach(e => tagsOf(e).forEach(t => {
+  const c = document.createElement("span"); c.className = "chip"; c.textContent = t;
+  e.querySelector("summary").append(c);
+}));
+
+function btn(label, onclick, pressed) {
+  const b = document.createElement("button");
+  b.textContent = label; b.onclick = onclick;
+  if (pressed !== undefined) b.setAttribute("aria-pressed", pressed);
+  bar.append(b); return b;
+}
+
+const names = ["all", ...tags];
+const filters = names.map((t, i) => btn(t, () => {
+  filters.forEach((f, j) => f.setAttribute("aria-pressed", i === j));
+  notes.forEach(e => e.classList.toggle("hide", t !== "all" && !tagsOf(e).includes(t)));
+}, t === "all"));
+
+bar.insertAdjacentHTML("beforeend", '<span class="gap"></span>');
+btn("expand all", () => notes.forEach(e => e.open = true));
+btn("collapse all", () => notes.forEach(e => e.open = false));
+
+// Deep links: /#entry-id opens that entry.
+function openHash() {
+  const el = location.hash && document.getElementById(location.hash.slice(1));
+  if (el && el.matches("details")) { el.open = true; el.scrollIntoView(); }
+}
+addEventListener("hashchange", openHash); openHash();
+</script>
 </body>
 </html>
