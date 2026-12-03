@@ -160,6 +160,96 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
   </div></div>
 
   <div class="week" id="week-1"><h3>Week 1 · Terraform + Git</h3><div class="entries"></div></div>
+    <details class="entry" id="2026-12-02-git" data-tags="git" data-dial="0">
+      <summary><time>2026-12-02</time><b>Diving deep into Git</b></summary>
+      <dl>
+        <dt>Action Items Completed</dt>
+        <dd>
+          <ul>
+            <li>Practiced Git fundamentals with Learn to Cloud</li>
+            <li>Completed the "Introduction to GitHub" skill course @ https://learn.github.com/skills</li>
+          </ul>
+        </dd>
+
+        <dt>Repo Setup</dt>
+        <dd>
+          <ul>
+            <li><code>git init -b main</code> — initialize a repo with <code>main</code> as the default branch</li>
+            <li><code>git config user.name "Your Name"</code> — set commit author name (this repo only; add <code>--global</code> for all repos)</li>
+            <li><code>git config user.email "you@example.com"</code> — set commit author email</li>
+          </ul>
+        </dd>
+
+        <dt>Shell Redirection</dt>
+        <dd>
+          <ul>
+            <li><code>echo "word" &gt; notes.txt</code> — overwrites the file</li>
+            <li><code>echo "word" &gt;&gt; notes.txt</code> — appends to the end of the file</li>
+          </ul>
+        </dd>
+
+        <dt>Inspecting Changes</dt>
+        <dd>
+          <ul>
+            <li><code>git status</code> — shows staged, unstaged, and untracked files</li>
+            <li><code>git diff</code> — working files vs. staging area (tracked files only)</li>
+            <li><code>git add notes.txt</code> — stages a file</li>
+            <li><code>git diff --staged</code> — staging area vs. last commit</li>
+            <li><code>git log --oneline</code> — compact commit history</li>
+          </ul>
+        </dd>
+
+        <dt>Branch Management</dt>
+        <dd>
+          <ul>
+            <li><code>git switch -c add-goal</code> — create a new branch and switch to it</li>
+            <li><code>git switch main</code> — switch back to main</li>
+            <li><code>git branch --show-current</code> — print the current branch</li>
+            <li><code>git merge &lt;branch&gt;</code> — merge a branch into the current branch</li>
+            <li><code>git log --oneline --graph --all</code> — full history of all branches, as a graph</li>
+            <li><code>git branch</code> — local branches</li>
+            <li><code>git branch -a</code> — local and remote branches</li>
+            <li><code>git branch -v</code> — branches with each one's latest commit</li>
+          </ul>
+        </dd>
+
+        <dt>Remotes &amp; GitHub</dt>
+        <dd>
+          <ul>
+            <li><code>git remote add origin https://github.com/USER/REPO.git</code> — link the local repo to GitHub</li>
+            <li><code>git remote -v</code> — list the remotes the repo knows about</li>
+            <li><code>brew install gh</code> — install the GitHub CLI</li>
+            <li><code>gh auth login</code> — log in to GitHub</li>
+            <li><code>gh auth setup-git</code> — make git use gh's credentials</li>
+            <li><code>git push -u origin main</code> — push and set upstream, so later pushes only need <code>git push</code></li>
+          </ul>
+        </dd>
+
+        <dt>Fetch vs. Pull</dt>
+        <dd>
+          <ul>
+            <li><code>git fetch</code> — downloads new commits and updates only <code>origin/main</code>. Your local branch and files stay the same.</li>
+            <li><code>git pull</code> — runs fetch, then merge: the new commits go into your current branch and your files change.</li>
+          </ul>
+        </dd>
+
+        <dt>Workflow: Ship a Branch to Remote</dt>
+        <dd>
+          <p><b>Analogy:</b> Your working files are items spread across your <b>desk</b>. Each commit is a sealed <b>shipping box</b> placed on the <b>current branch's</b> shelf. GitHub is the <b>warehouse</b>.</p>
+          <ol>
+            <li><code>git switch -c new_branch</code> — create a new branch and switch to it. This is now the <b>current branch</b>.</li>
+            <li>Edit your files. These are the items on your desk, and none of them is saved in Git yet.</li>
+            <li><code>git status</code> — check which items on your desk have changed.</li>
+            <li><code>git add -A</code> or <code>git add file1 file2</code> — move items from your <b>desk</b> into the open box. <code>-A</code> takes every change, including deleted files. File names take only the files you list.</li>
+            <li><code>git commit -m "message"</code> — tape the <b>shipping box</b> shut and label it with the message. The sealed box goes on the <b>current branch's</b> shelf (<code>new_branch</code>).</li>
+            <li><code>git switch main</code> — switch to main, which is now the <b>current branch</b>.</li>
+            <li><code>git pull origin main</code> — bring in any boxes the warehouse got from somewhere else, so main is up to date before you merge.</li>
+            <li><code>git merge new_branch</code> — copy the boxes from <code>new_branch</code>'s shelf onto the <b>current branch</b> (main).</li>
+            <li><code>git push origin main</code> — ship main's boxes to the <b>warehouse</b> (GitHub).</li>
+          </ol>
+        </dd>
+      </dl>
+    </details>
   <div class="week" id="week-2"><h3>Week 2 · Networking, modules, state</h3><div class="entries"></div></div>
   <div class="week" id="week-3"><h3>Week 3 · Project 1 infrastructure</h3><div class="entries"></div></div>
   <div class="week" id="week-4"><h3>Week 4 · Pipeline + security gates</h3><div class="entries"></div></div>
