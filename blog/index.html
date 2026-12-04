@@ -250,6 +250,46 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
         </dd>
       </dl>
     </details>
+    <details class="entry" id="2026-12-03-terraform" data-tags="terraform,aws,cloudtrail" data-dial="0">
+      <summary><time>2026-12-03</time><b>Diving deep into Terraform</b></summary>
+      <dl>
+        <dt>Action Items Completed</dt>
+        <dd>
+          <ul>
+            <li>Installed Terraform v1.17.3 (darwin_arm64) via the hashicorp/tap Homebrew tap</li>
+            <li>Set up the HashiCorp Terraform VS Code extension</li>
+            <li>Built my first config in <code>00-get-started</code>: AWS provider pinned to <code>~&gt; 6.75</code>, <code>required_version</code>, AMI data source, <code>aws_instance</code></li>
+            <li>Ran the full workflow: init → fmt → validate → plan → apply → destroy (EC2 micro in us-east-2, ~21 min runtime)</li>
+            <li>Completed the "Apply Terraform configuration" tutorial (state inspection, drift, <code>-replace</code>, <code>-target</code>)</li>
+            <li>Set up AWS Budgets (zero-spend + $10 monthly) before creating resources</li>
+            <li>Traced my EC2 lifecycle in CloudTrail Event history (RunInstances → TerminateInstances → DeleteNetworkInterface)</li>
+            <li>Explored the Terraform Registry; reviewed IaC vs Policy as Code, Packer/HCP Packer, Datadog</li>
+          </ul>
+        </dd>
+        <dt>Key Takeaways</dt>
+        <dd>
+          <ul>
+            <li>Terraform CLI → provider plugin → cloud API; it manages <em>resources</em> by comparing config to state</li>
+            <li>Commit <code>.terraform.lock.hcl</code>; never commit <code>*.tfstate</code>, its backups, or <code>.terraform/</code></li>
+            <li>One folder per Terraform project, because every <code>.tf</code> file in a directory is merged into one config</li>
+            <li>HCL: arguments use <code>=</code>, blocks don't (my <code>filter =</code> bug)</li>
+            <li>CloudTrail Event history is regional; global services (IAM, Budgets, sign-in) log to us-east-1</li>
+            <li>Production pattern: write locally, apply via CI/CD with remote state and short-lived credentials</li>
+          </ul>
+        </dd>
+        <dt>Open Items</dt>
+        <dd>
+          <ul>
+            <li>Checked RunInstances <code>userIdentity</code>: <code>IAMUser</code> + <code>ASIA</code> key + MFA. Terraform used <code>aws login</code> (IAM user → temporary creds), so it was keyless and not root, but user-based, not an SSO role</li>
+            <li>Migrate to IAM Identity Center: enable it, create an Identity Center user, permission set, and account assignment</li>
+            <li>Configure a named SSO profile (keep <code>aws login</code> default as a fallback) and point Terraform at it</li>
+            <li>Re-run apply/destroy and confirm CloudTrail shows <code>AssumedRole</code> + <code>AWSReservedSSO_...</code></li>
+            <li>Check the Bills page tomorrow for the actual EC2 cost</li>
+            <li>Fix zsh <code>compdef</code> error; add <code>.gitignore</code>; write the 3-sentence "why state" answer</li>
+          </ul>
+        </dd>
+      </dl>
+    </details>
   <div class="week" id="week-2"><h3>Week 2 · Networking, modules, state</h3><div class="entries"></div></div>
   <div class="week" id="week-3"><h3>Week 3 · Project 1 infrastructure</h3><div class="entries"></div></div>
   <div class="week" id="week-4"><h3>Week 4 · Pipeline + security gates</h3><div class="entries"></div></div>
