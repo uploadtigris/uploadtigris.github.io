@@ -290,6 +290,57 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
         </dd>
       </dl>
     </details>
+        <details class="entry" id="2026-12-06-identity-center" data-tags="aws,iam,sso,terraform,ssh" data-dial="0">
+      <summary><time>2026-12-06</time><b>Moving to IAM Identity Center (SSO)</b></summary>
+      <dl>
+        <dt>Action Items Completed</dt>
+        <dd>
+          <ul>
+            <li>Enabled IAM Identity Center as a Single-Region <b>organization instance</b> in us-east-1, with an AWS owned key (free, no KMS charges)</li>
+            <li>Enabling it through AWS Organizations made my account the <b>management account</b> of a single-account org</li>
+            <li>Created an Identity Center user and registered a passkey (stored in Bitwarden) for MFA</li>
+            <li>Created an <code>AdministratorAccess</code> permission set and assigned it to my user on my account</li>
+            <li>Confirmed the assignment created <code>AWSReservedSSO_AdministratorAccess_&lt;hash&gt;</code> (IAM → Roles, path <code>/aws-reserved/sso.amazonaws.com/</code>)</li>
+            <li>Confirmed that an accidental <code>terraform init</code> in a folder with no <code>.tf</code> files creates nothing</li>
+          </ul>
+        </dd>
+
+        <dt>Identities in My Account</dt>
+        <dd>
+          <ul>
+            <li><b>Root:</b> account owner. MFA on, locked away, used almost never.</li>
+            <li><b>IAM user (admin):</b> my old daily login. Keep it only as a break-glass account.</li>
+            <li><b>Identity Center user:</b> my new daily login through the access portal and CLI</li>
+          </ul>
+        </dd>
+
+        <dt>Key Takeaways</dt>
+        <dd>
+          <ul>
+            <li><b>Permission set:</b> a template of permissions. <b>Assignment:</b> user + permission set + account, which provisions an IAM role. Change the permission set, never the <code>AWSReservedSSO_</code> role itself.</li>
+            <li><code>PowerUserAccess</code> blocks IAM, so Terraform fails as soon as it creates a role. <code>AdministratorAccess</code> is fine for a solo lab.</li>
+            <li>An account instance can't assign permission sets to AWS accounts. CLI and Terraform access need the organization instance.</li>
+            <li>On teams, assign permission sets to <b>groups</b>, not individual users</li>
+            <li><b>Multi-account strategy (AWS landing zone):</b> workloads live in separate <em>member accounts</em> (peers, not sub-organizations), and the management account only handles billing, identity, and governance. Control Tower automates this. On the job I'll mostly work inside an existing landing zone.</li>
+            <li><b>Passkeys</b> are the strongest MFA because they're phishing-resistant: tied to the real domain. Never store a password manager's own TOTP inside that same password manager.</li>
+            <li><code>ssh -L local:host:port</code> forwards a local port through the tunnel. The destination is resolved <em>from the remote server</em>. Add <code>-fN</code> for a background tunnel with no shell.</li>
+            <li>Git holds the code (<code>.tf</code> plus the lock file), the registry supplies providers (<code>init</code>), and a remote backend holds state</li>
+            <li>Holding off on Vault Associate. Terraform + SAA + Security+ plus portfolio projects is the better return on time.</li>
+          </ul>
+        </dd>
+
+        <dt>Open Items</dt>
+        <dd>
+          <ul>
+            <li><code>aws configure sso</code>: portal URL, SSO region <code>us-east-1</code>, profile <code>lab-admin</code></li>
+            <li>Verify with <code>aws sts get-caller-identity --profile lab-admin</code> (ARN should contain <code>AWSReservedSSO_</code>)</li>
+            <li>Point Terraform at the profile with <code>export AWS_PROFILE=lab-admin</code> (don't hardcode it in the provider block)</li>
+            <li>Re-run apply/destroy and confirm CloudTrail <code>RunInstances</code> shows <code>AssumedRole</code></li>
+            <li>Optional later: add a member account for workloads to practice a multi-account setup</li>
+          </ul>
+        </dd>
+      </dl>
+    </details>
   <div class="week" id="week-2"><h3>Week 2 · Networking, modules, state</h3><div class="entries"></div></div>
   <div class="week" id="week-3"><h3>Week 3 · Project 1 infrastructure</h3><div class="entries"></div></div>
   <div class="week" id="week-4"><h3>Week 4 · Pipeline + security gates</h3><div class="entries"></div></div>
